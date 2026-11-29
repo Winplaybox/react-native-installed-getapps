@@ -4,7 +4,7 @@ on:
     branches: [master, main]
   pull_request:
   schedule:
-    - cron: '0 3 * * 1' # weekly: catches breakage from new dependency releases
+    - cron: '0 3 * * 1'
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,3 +18,20 @@ jobs:
       - run: npm run --if-present typescript
       - run: npm test --if-present
       - run: npm pack --dry-run
+  automerge:
+    needs: build
+    if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        run: gh pr merge --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

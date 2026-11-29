@@ -1,20 +1,73 @@
 name: Publish to npm
 on:
+  push:
+    branches: [master, main]
   release:
     types: [published]
+  workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   id-token: write
+concurrency:
+  group: publish
+  cancel-in-progress: false
 jobs:
   publish:
     runs-on: ubuntu-latest
+    if: "!startsWith(github.event.head_commit.message, 'chore(release)')"
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      - name: Use npm with trusted publishing support
-        run: npm install -g npm@latest
+      - run: npm install -g npm@latest
       - run: npm install --legacy-peer-deps --no-audit --no-fund
-      - run: npm publish --provenance --access public
+      - run: npm run --if-present lint
+      - run: npm run --if-present typescript
+      - run: npm test --if-present
+      - name: Decide whether a release is needed
+        id: decide
+        run: |
+          NAME=$(node -p "require('./package.json').name")
+          PUBLISHED=$(npm view "$NAME" version 2>/dev/null || echo "")
+          LOCAL=$(node -p "require('./package.json').version")
+          if [ "${{ github.event_name }}" = "release" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "release=true" >> "$GITHUB_OUTPUT"; echo "bump=false" >> "$GITHUB_OUTPUT"
+            [ "$PUBLISHED" = "$LOCAL" ] && echo "release=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$PUBLISHED" != "$LOCAL" ]; then
+            echo "release=true" >> "$GITHUB_OUTPUT"; echo "bump=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          LAST=$(git describe --tags --abbrev=0 2>/dev/null || git rev-list --max-parents=0 HEAD)
+          CHANGED=$(git diff --name-only "$LAST"..HEAD | grep -Ev '^(\.github/|.*\.md$|LICENSE)' || true)
+          if [ -n "$CHANGED" ]; then
+            echo "release=true" >> "$GITHUB_OUTPUT"; echo "bump=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Bump patch version
+        if: steps.decide.outputs.release == 'true' && steps.decide.outputs.bump == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          npm version patch --no-git-tag-version
+          V=$(node -p "require('./package.json').version")
+          git commit -am "chore(release): v$V [skip ci]"
+      - name: Publish
+        if: steps.decide.outputs.release == 'true'
+        run: npm publish --provenance --access public
+      - name: Tag and push
+        if: steps.decide.outputs.release == 'true' && github.event_name != 'release'
+        run: |
+          V=$(node -p "require('./package.json').version")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag "v$V"
+          git push origin HEAD "v$V"
+          gh release create "v$V" --generate-notes --verify-tag || true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
