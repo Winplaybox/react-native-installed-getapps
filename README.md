@@ -25,7 +25,7 @@
   	```
 3. Insert the following lines inside the dependencies block in `android/app/build.gradle`:
   	```
-      compile project(':react-native-installed-getapps')
+      implementation project(':react-native-installed-getapps')
   	```
 
 
@@ -62,3 +62,15 @@ RNInstalledGetApps.getApps()
       });
 
 ```
+
+## Android 11+ visibility
+
+Since Android 11 an app only sees other packages if it declares `QUERY_ALL_PACKAGES` (included in this library's manifest) or `<queries>` entries. Google Play restricts `QUERY_ALL_PACKAGES`: declare the use case in Play Console, or remove it with `tools:node="remove"` and use `<queries>` instead.
+
+## Changelog
+
+### 2.0.0
+- AGP 8, SDK 35, namespace set; removed `createJSModules` (removed from React Native).
+- `versionCode` now uses `longVersionCode` on API 28+.
+- Added TypeScript types, named + default exports (`import { getApps } from 'react-native-installed-getapps'`).
+- CI, weekly Dependabot, npm publish workflow.

@@ -1,6 +1,6 @@
-
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-          package="com.winplaybox.installedgetapps">
-
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Android 11+ hides other apps from queries unless this is declared.
+         Google Play restricts this permission: declare your use case in Play Console,
+         or remove it in your app's manifest with tools:node="remove" if you only need a few packages. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
 </manifest>
-  

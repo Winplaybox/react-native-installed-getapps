@@ -1,18 +1,17 @@
-// let RNInstalledGetApps = require("react-native").NativeModules
-//   .RNInstalledGetApps;
-
-import { NativeModules } from "react-native";
+import { NativeModules } from 'react-native';
 
 const { RNInstalledGetApps } = NativeModules;
 
-module.exports = {
-  getApps(): Promise<any> {
-    return RNInstalledGetApps.getApps();
-  },
-  getNonSystemApps(): Promise<any> {
-    return RNInstalledGetApps.getNonSystemApps();
-  },
-  getSystemApps(): Promise<any> {
-    return RNInstalledGetApps.getSystemApps();
-  }
-};
+export function getApps() {
+  return RNInstalledGetApps.getApps();
+}
+
+export function getNonSystemApps() {
+  return RNInstalledGetApps.getNonSystemApps();
+}
+
+export function getSystemApps() {
+  return RNInstalledGetApps.getSystemApps();
+}
+
+export default { getApps, getNonSystemApps, getSystemApps };
