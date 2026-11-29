@@ -14,14 +14,13 @@ import android.content.pm.PackageInfo;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 import java.io.File;
-
-import javax.annotation.Nullable;
 
 import com.helper.*;
 
@@ -39,6 +38,11 @@ public class RNInstalledGetAppsModule extends ReactContextBaseJavaModule {
     return "RNInstalledGetApps";
   }
 
+  @SuppressWarnings("deprecation")
+  private static double versionCodeOf(PackageInfo info) {
+    return Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ? info.getLongVersionCode() : info.versionCode;
+  }
+
   @ReactMethod
   public void getApps(Promise promise) {
     try {
@@ -51,7 +55,7 @@ public class RNInstalledGetAppsModule extends ReactContextBaseJavaModule {
 
         appInfo.putString("packageName", packageInfo.packageName);
         appInfo.putString("versionName", packageInfo.versionName);
-        appInfo.putDouble("versionCode", packageInfo.versionCode);
+        appInfo.putDouble("versionCode", versionCodeOf(packageInfo));
         appInfo.putDouble("firstInstallTime", (packageInfo.firstInstallTime));
         appInfo.putDouble("lastUpdateTime", (packageInfo.lastUpdateTime));
         appInfo.putString("appName", ((String) packageInfo.applicationInfo.loadLabel(pm)).trim());
@@ -87,7 +91,7 @@ public class RNInstalledGetAppsModule extends ReactContextBaseJavaModule {
         if ((packageInfo.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) == 0) {
           appInfo.putString("packageName", packageInfo.packageName);
           appInfo.putString("versionName", packageInfo.versionName);
-          appInfo.putDouble("versionCode", packageInfo.versionCode);
+          appInfo.putDouble("versionCode", versionCodeOf(packageInfo));
           appInfo.putDouble("firstInstallTime", (packageInfo.firstInstallTime));
           appInfo.putDouble("lastUpdateTime", (packageInfo.lastUpdateTime));
           appInfo.putString("appName", ((String) packageInfo.applicationInfo.loadLabel(pm)).trim());
@@ -125,7 +129,7 @@ public class RNInstalledGetAppsModule extends ReactContextBaseJavaModule {
         if ((packageInfo.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0) {
           appInfo.putString("packageName", packageInfo.packageName);
           appInfo.putString("versionName", packageInfo.versionName);
-          appInfo.putDouble("versionCode", packageInfo.versionCode);
+          appInfo.putDouble("versionCode", versionCodeOf(packageInfo));
           appInfo.putDouble("firstInstallTime", (packageInfo.firstInstallTime));
           appInfo.putDouble("lastUpdateTime", (packageInfo.lastUpdateTime));
           appInfo.putString("appName", ((String) packageInfo.applicationInfo.loadLabel(pm)).trim());

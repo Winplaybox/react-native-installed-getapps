@@ -1,24 +1,47 @@
-
-apply plugin: 'com.android.library'
-
-android {
-    compileSdkVersion 23
-    buildToolsVersion "23.0.1"
-
-    defaultConfig {
-        minSdkVersion 16
-        targetSdkVersion 22
-        versionCode 1
-        versionName "1.0"
-        ndk {
-            abiFilters "armeabi-v7a", "x86"
+buildscript {
+    if (project == rootProject) {
+        repositories {
+            google()
+            mavenCentral()
         }
-    }
-    lintOptions {
-       warning 'InvalidPackage'
+        dependencies {
+            classpath 'com.android.tools.build:gradle:8.7.3'
+        }
     }
 }
 
+apply plugin: 'com.android.library'
+
+def safeExtGet(prop, fallback) {
+    rootProject.ext.has(prop) ? rootProject.ext.get(prop) : fallback
+}
+
+android {
+    namespace "com.winplaybox.installedgetapps"
+    compileSdk safeExtGet('compileSdkVersion', 35)
+
+    defaultConfig {
+        minSdk safeExtGet('minSdkVersion', 24)
+        targetSdk safeExtGet('targetSdkVersion', 35)
+    }
+    lint {
+        warning 'InvalidPackage'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+repositories {
+    mavenLocal()
+    maven {
+        url "$rootDir/../node_modules/react-native/android"
+    }
+    google()
+    mavenCentral()
+}
+
 dependencies {
-    compile 'com.facebook.react:react-native:0.20.+'
+    implementation "com.facebook.react:react-android"
 }

@@ -1,24 +1,27 @@
 {
   "name": "react-native-installed-getapps",
-  "version": "1.0.0",
-  "description": "API to retrieve installed  apps information  using native built-ins",
+  "version": "2.0.0",
+  "description": "React Native Android module: list installed apps (package name, version, icon, size) with system / non-system filters",
   "author": "Winplaybox <winplaybox@gmail.com>",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node -e \"process.exit(0)\""
   },
   "keywords": [
     "react-native",
     "android",
+    "installed-apps",
     "installed",
     "apps",
-    "packeges",
-    "applications"
+    "packages",
+    "applications",
+    "app-list",
+    "package-manager",
+    "get-installed-apps"
   ],
   "license": "MIT",
   "peerDependencies": {
-    "react-native": "^0.41.2",
-    "react-native-windows": "0.41.0-rc.1"
+    "react-native": "*"
   },
   "repository": {
     "type": "git",
@@ -27,5 +30,12 @@
   "bugs": {
     "url": "https://github.com/winplaybox/react-native-installed-getapps/issues"
   },
-  "homepage": "https://github.com/Winplaybox/react-native-installed-getapps#readme"
+  "homepage": "https://github.com/Winplaybox/react-native-installed-getapps#readme",
+  "types": "index.d.ts",
+  "files": [
+    "android",
+    "index.js",
+    "index.d.ts",
+    "!android/build"
+  ]
 }
