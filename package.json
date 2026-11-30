@@ -25,12 +25,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git@github.com:winplaybox/react-native-installed-getapps.git"
+    "url": "git+https://github.com/winplaybox-npm/react-native-installed-getapps.git"
   },
   "bugs": {
-    "url": "https://github.com/winplaybox/react-native-installed-getapps/issues"
+    "url": "https://github.com/winplaybox-npm/react-native-installed-getapps/issues"
   },
-  "homepage": "https://github.com/Winplaybox/react-native-installed-getapps#readme",
+  "homepage": "https://github.com/winplaybox-npm/react-native-installed-getapps#readme",
   "types": "index.d.ts",
   "files": [
     "android",
